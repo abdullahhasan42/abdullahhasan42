@@ -5,9 +5,9 @@
 
 <p align="center"><img src="./assets/p-h-about.svg" width="100%" alt="About" /></p>
 
-<p align="center">Databricks Certified Data Engineer Associate and dbt Analytics Engineering certified. I build each medallion twice, in dbt Core and as a Lakeflow pipeline, prove the two agree, and serve the result to dashboards and Genie.</p>
+<p align="center">Senior Data Analyst with 5+ years across SaaS, telecom, manufacturing, retail, real estate and banking. I work across analytics, BI and data engineering with Tableau, Python, Talend, dbt and modern warehouses, building reliable, well-modelled data for product, operations and decisions.</p>
 
-<p align="center"><img src="./assets/p-quote.svg" width="100%" alt="If the metric isn't tested, it isn't a metric." /></p>
+<p align="center"><img src="./assets/p-quote.svg" width="100%" alt="I build things for fun, be it physical or digital." /></p>
 
 <p align="center"><img src="./assets/p-h-now.svg" width="100%" alt="Right now" /></p>
 
@@ -19,7 +19,7 @@
 
 <p align="center"><img src="./assets/p-h-work.svg" width="100%" alt="Featured project" /></p>
 
-<p align="center"><a href="https://github.com/abdullahhasan42/northstar-logistics-dbx-dbt"><img src="./assets/p-featured.svg" width="100%" alt="Northstar Logistics: Weekly on-time delivery for a freight carrier, built twice on Databricks: dbt Core and a Lakeflow pipeline, with a parity gate and a serving switch" /></a></p>
+<p align="center"><a href="https://github.com/abdullahhasan42/northstar-logistics-dbx-dbt"><img src="./assets/p-featured.svg" width="100%" alt="Northstar Logistics: Weekly on-time delivery for a freight carrier on Databricks: a dbt Core medallion, a Lakeflow pipeline, an AI/BI dashboard and a Genie space." /></a></p>
 
 <p align="center"><a href="https://github.com/abdullahhasan42/northstar-logistics-dbx-dbt"><img src="https://raw.githubusercontent.com/abdullahhasan42/northstar-logistics-dbx-dbt/HEAD/assets/showcase.gif" width="100%" alt="Northstar Logistics in action" /></a></p>
 
@@ -31,25 +31,25 @@
 <td align="center" width="50%">
 <a href="https://github.com/abdullahhasan42/infinitebacklog-mcp"><b>infinitebacklog-mcp</b></a>
 <br /><br />
-<a href="https://github.com/abdullahhasan42/infinitebacklog-mcp"><img src="https://opengraph.githubassets.com/1/abdullahhasan42/infinitebacklog-mcp" width="100%" alt="infinitebacklog-mcp preview" /></a>
+<a href="https://github.com/abdullahhasan42/infinitebacklog-mcp"><img src="https://raw.githubusercontent.com/abdullahhasan42/infinitebacklog-mcp/HEAD/docs/assets/readme-header.svg" width="100%" alt="infinitebacklog-mcp preview" /></a>
 <br />
 <sub>A hybrid MCP server for Infinite Backlog, a game collection tracker</sub>
 </td>
 <td align="center" width="50%">
-<a href="https://github.com/abdullahhasan42/clair-obscur-expedition-33-theme"><b>clair-obscur-expedition-33-theme</b></a>
+<a href="https://github.com/abdullahhasan42/hollow-knight-and-silksong-theme"><b>hollow-knight-and-silksong-theme</b></a>
 <br /><br />
-<a href="https://github.com/abdullahhasan42/clair-obscur-expedition-33-theme"><img src="https://opengraph.githubassets.com/1/abdullahhasan42/clair-obscur-expedition-33-theme" width="100%" alt="clair-obscur-expedition-33-theme preview" /></a>
+<a href="https://github.com/abdullahhasan42/hollow-knight-and-silksong-theme"><img src="https://raw.githubusercontent.com/abdullahhasan42/hollow-knight-and-silksong-theme/HEAD/screenshot.png" width="100%" alt="hollow-knight-and-silksong-theme preview" /></a>
 <br />
-<sub>An Obsidian theme inspired by Clair Obscur: Expedition 33, in three styles</sub>
+<sub>A dark, ornate Obsidian theme inspired by Hollow Knight and Silksong</sub>
 </td>
 </tr>
 <tr>
 <td align="center" width="50%">
-<a href="https://github.com/abdullahhasan42/hollow-knight-and-silksong-theme"><b>hollow-knight-and-silksong-theme</b></a>
+<a href="https://github.com/abdullahhasan42/clair-obscur-expedition-33-theme"><b>clair-obscur-expedition-33-theme</b></a>
 <br /><br />
-<a href="https://github.com/abdullahhasan42/hollow-knight-and-silksong-theme"><img src="https://raw.githubusercontent.com/abdullahhasan42/hollow-knight-and-silksong-theme/HEAD/screenshots/ui-hallownest-hud.jpg" width="100%" alt="hollow-knight-and-silksong-theme preview" /></a>
+<a href="https://github.com/abdullahhasan42/clair-obscur-expedition-33-theme"><img src="https://raw.githubusercontent.com/abdullahhasan42/clair-obscur-expedition-33-theme/HEAD/screenshots/showcase.gif" width="100%" alt="clair-obscur-expedition-33-theme preview" /></a>
 <br />
-<sub>A dark, ornate Obsidian theme inspired by Hollow Knight and Silksong</sub>
+<sub>An Obsidian theme inspired by Clair Obscur: Expedition 33, in three styles</sub>
 </td>
 <td align="center" width="50%">
 <a href="https://github.com/abdullahhasan42/Python_Playground"><b>Python_Playground</b></a>
