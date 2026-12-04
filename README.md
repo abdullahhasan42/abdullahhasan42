@@ -56,7 +56,7 @@
 <br /><br />
 <a href="https://github.com/abdullahhasan42/Streamlit-Team-Activity-CRUD"><img src="https://opengraph.githubassets.com/1/abdullahhasan42/Streamlit-Team-Activity-CRUD" width="100%" alt="Streamlit-Team-Activity-CRUD preview" /></a>
 <br />
-<sub>Learning and fun Python practice projects</sub>
+<sub>A basic CRUD web application with an entry form in Streamlit and a backend database in Google Sheets. Used for logging and time tracking the daily team activities and tasks at work. Hosted on Render.</sub>
 </td>
 </tr>
 </table>
