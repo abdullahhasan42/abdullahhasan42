@@ -52,9 +52,9 @@
 <sub>An Obsidian theme inspired by Clair Obscur: Expedition 33, in three styles</sub>
 </td>
 <td align="center" width="50%">
-<a href="https://github.com/abdullahhasan42/Python_Playground"><b>Python_Playground</b></a>
+<a href="https://github.com/abdullahhasan42/Streamlit-Team-Activity-CRUD"><b>Streamlit-Team-Activity-CRUD</b></a>
 <br /><br />
-<a href="https://github.com/abdullahhasan42/Python_Playground"><img src="https://opengraph.githubassets.com/1/abdullahhasan42/Python_Playground" width="100%" alt="Python_Playground preview" /></a>
+<a href="https://github.com/abdullahhasan42/Streamlit-Team-Activity-CRUD"><img src="https://opengraph.githubassets.com/1/abdullahhasan42/Streamlit-Team-Activity-CRUD" width="100%" alt="Streamlit-Team-Activity-CRUD preview" /></a>
 <br />
 <sub>Learning and fun Python practice projects</sub>
 </td>
