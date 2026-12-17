@@ -67,6 +67,11 @@ def http_json(url, headers=None, allow404=False, retries=3):
                 return None
             if e.code in (401, 403) and "traffic" in url:
                 raise TokenRejected(f"{e.code} {url}")
+            if e.code in (401, 403) and "Authorization" in h and "api.github.com" in url:
+                # the workflow token cannot read other repos' public data: retry without it
+                h = {k: v for k, v in h.items() if k != "Authorization"}
+                last = f"HTTP {e.code} {url}"
+                continue
             last = f"HTTP {e.code} {url}"
             if e.code < 500 and e.code != 429:
                 break
@@ -439,6 +444,7 @@ def run(today=None, token=None, stats_token=None, out_dir=HERE):
     token = os.environ.get("GH_TOKEN", "") if token is None else token
     stats_token = os.environ.get("STATS_TOKEN", "") if stats_token is None else stats_token
     seed = read_seed(os.path.join(out_dir, "views_seed.csv"))
+    token = stats_token or token  # a personal token reads other repos; the workflow token may not
     repos = list_repos(token)
     if not repos:
         raise Fatal("no repos listed")
