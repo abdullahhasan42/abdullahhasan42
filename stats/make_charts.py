@@ -2,8 +2,9 @@
 """Builds stats/charts-dark.svg and stats/charts-light.svg: four running-total panels.
 
   Repo views   hits.sh counters (hidden 1px image in each README), summed over all repos,
-               on top of stats/views_seed.csv (estimated start, real total)
-  Stars        GitHub stargazers with starred_at (exact history)
+               on top of stats/views_seed.csv (estimated start, real total); the last good
+               read is kept in stats/views_daily.json and used for up to 2 days of hits.sh outage
+  Stars        GitHub stargazers with starred_at, else stats/stars_saved.csv + public counts
   Clones       GitHub traffic API (needs STATS_TOKEN), accumulated in stats/clones.csv
   Downloads    release asset download counts, one snapshot a day in stats/downloads.csv
 
@@ -103,24 +104,45 @@ def paged(path, token, star=False):
 
 
 def list_repos(token):
-    """Repo names and their public star counts (the count needs no special token)."""
+    """Repo names, their public star counts (no special token needed) and creation dates."""
     rows = paged(f"/users/{OWNER}/repos?type=owner", token)
-    return [r["name"] for r in rows], {r["name"]: int(r.get("stargazers_count", 0)) for r in rows}
+    created = {r["name"]: (dt.date.fromisoformat(r["created_at"][:10]) if r.get("created_at") else None)
+               for r in rows}
+    return [r["name"] for r in rows], {r["name"]: int(r.get("stargazers_count", 0)) for r in rows}, created
 
 
 def hits_daily(repos):
-    """Sum of hits.sh daily counts over every repo. A 404 means the counter has not started."""
-    daily, started = {}, 0
+    """Sum of hits.sh daily counts over every repo (the API returns every stored day).
+    A 404 means the counter has not started: those repos come back in `missing`."""
+    daily, started, missing = {}, 0, []
     for repo in repos:
         d = http_json(f"{HITS}/{OWNER}/{repo}", {"Accept": "application/json"}, allow404=True)
         time.sleep(0.2)
         if d is None:
+            missing.append(repo)
             continue
         started += 1
         for item in d.get("items", []):
             for e in item.get("data", []):
                 daily[e["day"]] = daily.get(e["day"], 0) + int(e["value"])
-    return daily, started
+    return daily, started, missing
+
+
+def read_hits_cache(path):
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        c = json.load(f)
+    return dt.date.fromisoformat(c["fetched"]), {k: int(v) for k, v in c["daily"].items()}, int(c["started"])
+
+
+def write_hits_cache(path, fetched, daily, started):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"fetched": fetched.isoformat(), "started": started,
+                   "daily": {k: daily[k] for k in sorted(daily)}}, f, indent=1)
+        f.write("\n")
+    os.replace(tmp, path)
 
 
 def star_dates(repos, token):
@@ -262,17 +284,19 @@ def downloads_series(seed, snaps, today):
 
 def views_series(seed, hits, today):
     """Daily running total. Before the switch: the estimated seed. From the switch day: the
-    frozen real total plus every hits.sh count since."""
+    frozen real total plus every hits.sh count since. hits.sh dates days in its own time zone,
+    which runs ahead of UTC, so a day after `today` is counted on `today`."""
     first = seed[0][0]
     seed_map = dict(seed)
     switch = seed[-1][0] + dt.timedelta(days=1)
     frozen = seed[-1][1]
+    ahead = sum(v for k, v in hits.items() if k > today.isoformat())
     pts, run, d = [], frozen, first
     while d <= max(today, switch - dt.timedelta(days=1)):
         if d < switch:
             pts.append((d, seed_map[d]))
         else:
-            run += hits.get(d.isoformat(), 0)
+            run += hits.get(d.isoformat(), 0) + (ahead if d == today else 0)
             pts.append((d, run))
         d += dt.timedelta(days=1)
     return pts, switch
@@ -455,7 +479,9 @@ def render(name, data, today):
     parts = [
         panel(ox[0], oy[0], p, "Repo views", fmt(views[-1][1]), vnote, p["views"], views,
               dashed_until=est_idx),
-        panel(ox[1], oy[0], p, "GitHub stars", fmt(st[-1][1]), "all repos, from star timestamps",
+        panel(ox[1], oy[0], p, "GitHub stars", fmt(st[-1][1]),
+              "all repos, exact star dates" if data["star_mode"] == "timestamps"
+              else "all repos, saved star dates + public count",
               p["stars"], [(i, v) for i, (_, v) in enumerate(st)], axis="index", step=True,
               labels=[d.strftime("%b") for d, _ in st]),
         panel(ox[0], oy[1], p, "Clones", fmt(cl[-1][1]) if cl else "-", data["clones_note"],
@@ -492,10 +518,23 @@ def run(today=None, token=None, stats_token=None, out_dir=HERE):
     stats_token = os.environ.get("STATS_TOKEN", "") if stats_token is None else stats_token
     seed = read_seed(os.path.join(out_dir, "views_seed.csv"))
     token = stats_token or token  # a personal token reads other repos; the workflow token may not
-    repos, counts = list_repos(token)
+    repos, counts, created = list_repos(token)
     if not repos:
         raise Fatal("no repos listed")
-    hits, started = hits_daily(repos)
+    hits_path = os.path.join(out_dir, "views_daily.json")
+    try:
+        hits, started, missing = hits_daily(repos)
+        hits_fresh = True
+    except Fatal as e:
+        cache = read_hits_cache(hits_path)
+        if cache is None or (today - cache[0]).days > 2:
+            raise Fatal(f"hits.sh unavailable and no recent saved copy ({e})")
+        print(f"::warning::hits.sh unavailable ({e}); using saved daily views from {cache[0]}")
+        _, hits, started = cache
+        missing, hits_fresh = [], False
+    stale = [r for r in missing if created.get(r) is None or (today - created[r]).days > 7]
+    if stale:
+        print(f"::warning::no view counter yet (README pixel missing or never opened): {', '.join(stale)}")
     stars_path = os.path.join(out_dir, "stars_saved.csv")
     star_map, star_mode = resolve_stars(repos, counts, read_stars(stars_path), token, today)
     stars = [d for ds in star_map.values() for d in ds]
@@ -531,7 +570,7 @@ def run(today=None, token=None, stats_token=None, out_dir=HERE):
         dl_note, dl_idx = "release downloads, daily snapshot", None
     data = dict(
         views=vpts, switch=switch, views_started=started,
-        stars=stars_series(stars, today),
+        stars=stars_series(stars, today), star_mode=star_mode,
         clones=cumulative(clones, today) if clones else [],
         clones_note=clones_note,
         downloads=dl_pts, dl_note=dl_note, dl_est_idx=dl_idx,
@@ -539,6 +578,8 @@ def run(today=None, token=None, stats_token=None, out_dir=HERE):
     outputs = {f"charts-{n}.svg": render(n, data, today) for n in ("dark", "light")}
     # everything rendered: only now touch the files
     write_stars(stars_path, star_map)
+    if hits_fresh:
+        write_hits_cache(hits_path, today, hits, started)
     if clones:
         write_kv(clones_path, "clones", clones)
     write_kv(dl_path, "downloads", downloads)
