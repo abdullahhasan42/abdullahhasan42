@@ -62,4 +62,6 @@
 </table>
 </div>
 
-<p align="center"><img src="./assets/p-footer.svg" width="100%" alt="end of profile" /><img src="https://visitor-badge.laobi.icu/badge?page_id=abdullahhasan42.profile" width="1" height="1" alt="" /></p>
+<p align="center"><img src="./assets/p-footer.svg" width="100%" alt="end of profile" /><img src="https://hits.sh/github.com/abdullahhasan42/abdullahhasan42.svg" width="1" height="1" alt="" /></p>
+
+<p align="center"><img src="./stats/charts-dark.svg" width="100%" alt="Repo views, GitHub stars, clones and release downloads, running totals" /></p>
