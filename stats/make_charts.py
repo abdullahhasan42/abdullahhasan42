@@ -56,7 +56,7 @@ class TokenRejected(Exception):
 def http_json(url, headers=None, allow404=False, retries=3):
     h = {"User-Agent": UA, "Accept": "application/vnd.github+json"}
     h.update(headers or {})
-    last = None
+    last, first = None, None
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers=h)
@@ -70,6 +70,7 @@ def http_json(url, headers=None, allow404=False, retries=3):
             if e.code in (401, 403) and "Authorization" in h and "api.github.com" in url:
                 # the workflow token cannot read other repos' public data: retry without it
                 h = {k: v for k, v in h.items() if k != "Authorization"}
+                first = f"HTTP {e.code} with token, {e.read()[:120].decode('utf-8', 'replace')}"
                 last = f"HTTP {e.code} {url}"
                 continue
             last = f"HTTP {e.code} {url}"
@@ -78,7 +79,7 @@ def http_json(url, headers=None, allow404=False, retries=3):
         except (urllib.error.URLError, TimeoutError, ValueError) as e:
             last = f"{type(e).__name__} {url}"
         time.sleep(2 * (attempt + 1))
-    raise Fatal(last or url)
+    raise Fatal((last or url) + (f" [{first}]" if first else ""))
 
 
 def gh_headers(token, star=False):
