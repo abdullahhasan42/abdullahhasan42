@@ -334,7 +334,7 @@ def cumulative(daily, today):
 # ---------------------------------------------------------------- drawing
 
 PW, PH, GAP, M = 400, 212, 20, 20
-W, H = M * 2 + PW * 2 + GAP, M * 2 + PH * 2 + GAP + 22
+W, H = M * 2 + PW * 2 + GAP, M * 2 + PH * 2 + GAP
 PL, PR, PT, PB = 46, 18, 66, 36
 
 
@@ -404,9 +404,7 @@ def panel(ox, oy, p, title, value, note, color, pts, *, axis="time", step=False,
          f'<text x="{ox + 16}" y="{oy + 28}" font-family="{HEAD}" font-size="15" fill="{p["ink"]}" '
          f'letter-spacing="0.5">{esc(title.upper())}</text>',
          f'<text x="{ox + PW - 16}" y="{oy + 32}" font-family="{HEAD}" font-size="26" '
-         f'fill="{color}" text-anchor="end">{esc(value)}</text>',
-         f'<text x="{ox + 16}" y="{oy + 47}" font-family="{MONO}" font-size="11" '
-         f'fill="{p["sub"]}">{esc(note)}</text>']
+         f'fill="{color}" text-anchor="end">{esc(value)}</text>']
     ymax = max([y for _, y in pts] + [1])
     top = nice_top(ymax)
     ticks = [0, top // 2, top] if top % 2 == 0 else [0, top]
@@ -491,8 +489,6 @@ def render(name, data, today):
               empty_text=(f"first snapshot {dl[0][0].strftime('%b')} {dl[0][0].day}"
                           if len(dl) == 1 else None)),
     ]
-    foot = (f"updated {today.isoformat()} UTC  |  counts are page loads and downloads, "
-            f"not people; they include my own")
     svg = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
         f'role="img" aria-label="Repo views, GitHub stars, clones and release downloads, running totals">',
@@ -503,8 +499,6 @@ def render(name, data, today):
         f"{fmt(dl[-1][1]) if dl else 'not available yet'}. Updated {today.isoformat()}.</desc>",
         f'<rect width="{W}" height="{H}" fill="{p["bg"]}"/>',
         *parts,
-        f'<text x="{W / 2}" y="{H - 8}" font-family="{MONO}" font-size="11" fill="{p["sub"]}" '
-        f'text-anchor="middle">{esc(foot)}</text>',
         "</svg>",
     ]
     return "\n".join(svg) + "\n"
