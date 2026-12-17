@@ -102,7 +102,9 @@ def paged(path, token, star=False):
 
 
 def list_repos(token):
-    return [r["name"] for r in paged(f"/users/{OWNER}/repos?type=owner", token)]
+    """Repo names and their public star counts (the count needs no special token)."""
+    rows = paged(f"/users/{OWNER}/repos?type=owner", token)
+    return [r["name"] for r in rows], {r["name"]: int(r.get("stargazers_count", 0)) for r in rows}
 
 
 def hits_daily(repos):
@@ -121,11 +123,54 @@ def hits_daily(repos):
 
 
 def star_dates(repos, token):
-    out = []
+    out = {}
     for repo in repos:
-        for s in paged(f"/repos/{OWNER}/{repo}/stargazers", token, star=True):
-            out.append(dt.date.fromisoformat(s["starred_at"][:10]))
+        out[repo] = [dt.date.fromisoformat(x["starred_at"][:10])
+                     for x in paged(f"/repos/{OWNER}/{repo}/stargazers", token, star=True)]
     return out
+
+
+def read_stars(path):
+    out = {}
+    if os.path.exists(path):
+        with open(path, newline="", encoding="utf-8") as f:
+            for row in csv.reader(f):
+                if row and row[0] != "repo":
+                    out.setdefault(row[0], []).append(dt.date.fromisoformat(row[1]))
+    return out
+
+
+def write_stars(path, stars):
+    tmp = path + ".tmp"
+    with open(tmp, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["repo", "starred_date"])
+        for repo in sorted(stars):
+            for d in sorted(stars[repo]):
+                w.writerow([repo, d.isoformat()])
+    os.replace(tmp, path)
+
+
+def resolve_stars(repos, counts, saved, token, today):
+    """Exact star dates when the API gives timestamps; otherwise the saved dates plus the public
+    count: new stars are dated today, missing ones (unstarred) drop off the newest end."""
+    try:
+        fresh = star_dates(repos, token)
+        return fresh, "timestamps"
+    except Fatal as e:
+        if not any(c in str(e) for c in ("HTTP 401", "HTTP 403")):
+            raise
+    out = {}
+    for repo in repos:
+        have = sorted(saved.get(repo, []))
+        n = counts.get(repo, len(have))
+        if n > len(have):
+            have += [today] * (n - len(have))
+        elif n < len(have):
+            have = have[:n]
+        if have:
+            out[repo] = have
+    return out, "counts"
 
 
 def downloads_total(repos, token):
@@ -445,11 +490,13 @@ def run(today=None, token=None, stats_token=None, out_dir=HERE):
     stats_token = os.environ.get("STATS_TOKEN", "") if stats_token is None else stats_token
     seed = read_seed(os.path.join(out_dir, "views_seed.csv"))
     token = stats_token or token  # a personal token reads other repos; the workflow token may not
-    repos = list_repos(token)
+    repos, counts = list_repos(token)
     if not repos:
         raise Fatal("no repos listed")
     hits, started = hits_daily(repos)
-    stars = star_dates(repos, token)
+    stars_path = os.path.join(out_dir, "stars_saved.csv")
+    star_map, star_mode = resolve_stars(repos, counts, read_stars(stars_path), token, today)
+    stars = [d for ds in star_map.values() for d in ds]
     dl_total = downloads_total(repos, token)
 
     clones_path = os.path.join(out_dir, "clones.csv")
@@ -489,6 +536,7 @@ def run(today=None, token=None, stats_token=None, out_dir=HERE):
     )
     outputs = {f"charts-{n}.svg": render(n, data, today) for n in ("dark", "light")}
     # everything rendered: only now touch the files
+    write_stars(stars_path, star_map)
     if clones:
         write_kv(clones_path, "clones", clones)
     write_kv(dl_path, "downloads", downloads)
@@ -498,7 +546,7 @@ def run(today=None, token=None, stats_token=None, out_dir=HERE):
             f.write(text)
         os.replace(tmp, os.path.join(out_dir, name))
     print(f"views {vpts[-1][1]} (counters started {started}/{len(repos)}), stars {len(stars)}, "
-          f"downloads {dl_total}, clones days {len(clones)}")
+          f"downloads {dl_total}, clones days {len(clones)}, star source {star_mode}")
     return rc
 
 
