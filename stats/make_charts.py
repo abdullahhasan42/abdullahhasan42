@@ -160,6 +160,7 @@ def resolve_stars(repos, counts, saved, token, today):
     except Fatal as e:
         if not any(c in str(e) for c in ("HTTP 401", "HTTP 403")):
             raise
+        print(f"::warning::star timestamps unavailable ({e}); using saved dates and public counts")
     out = {}
     for repo in repos:
         have = sorted(saved.get(repo, []))
